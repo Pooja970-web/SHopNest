@@ -14,8 +14,8 @@ app.use(express.json());
 app.get("/", (req, res) => {
   res.send("ShopNest backend is working properly!");
 });
-app.use('api/auth' userRoute);
-
+app.use('/api/auth' ,require('./routes/authRoutes'));
+ 
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
