@@ -17,9 +17,11 @@ const userSchema=new mongoose.Schema({
         enum: ['user', 'admin'],    
         default: 'user' 
     },
-    verified:{
+       verified: {
         type: Boolean,
         default: false
-    }
+    },
+    verificationToken: String,
+    verificationTokenExpire: Date
 });
 module.exports=mongoose.model("User",userSchema);
