@@ -33,6 +33,7 @@ const addOrderItems = async (req, res) => {
       address,
       paymentId,
     });
+
     const createdOrder = await order.save();
 
     // Email fail ho to bhi order save rahe
@@ -50,9 +51,9 @@ const addOrderItems = async (req, res) => {
   }
 };
 
-const getMyOrders = async (req, res) => {
+const MyOrders = async (req, res) => {
   try {
-    const orders = await Order.find({ user: req.user._id });   // was userId
+    const orders = await Order.find({ user: req.user._id }).populate(`items.productId`,`name price`);   // was userId
     res.json(orders);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -83,4 +84,4 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
-module.exports = { addOrderItems, getMyOrders, getOrders, updateOrderStatus };
+module.exports = { addOrderItems,MyOrders, getOrders, updateOrderStatus };
