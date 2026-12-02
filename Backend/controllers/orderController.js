@@ -1,59 +1,47 @@
 const Order = require('../model/Order');
-const Product = require('../model/Product');
 const sendEmail = require('../utils/sendEmail');
 
 const addOrderItems = async (req, res) => {
   try {
-    const { items, address, paymentId } = req.body;
-    if (!items || items.length === 0) {
+    const { items, totalAmount, address, paymentId } = req.body;
+    if (items && items.length === 0) {
       return res.status(400).json({ message: 'No order items' });
-    }
-
-    // Price aur total server pe calculate hoga
-    let totalAmount = 0;
-    const orderItems = [];
-
-    for (const item of items) {
-      const product = await Product.findById(item.productId);
-      if (!product) {
-        return res.status(404).json({ message: `Product not found: ${item.productId}` });
-      }
-      orderItems.push({
-        productId: product._id,
-        qty: item.qty,
-        price: product.price,
+    } else {
+      const order = new Order({
+        userId: req.user._id,
+        items,
+        totalAmount,
+        address,
+        paymentId
       });
-      totalAmount += product.price * item.qty;
+      const createdOrder = await order.save();
+
+      // Send Order Confirmation Email
+      const message = `
+        <h2>Order Confirmation</h2>
+        <p>Hello ${req.user.name},</p>
+        <p>Your order has been successfully placed! Order ID: <strong>${createdOrder._id}</strong></p>
+        <p>Total Amount Paid: $${totalAmount.toFixed(2)}</p>
+        <p>It will be shipped to: ${address.street}, ${address.city}</p>
+        <p>Thank you for shopping with ShopNest!</p>
+      `;
+
+      await sendEmail({
+        email: req.user.email,
+        subject: 'ShopNest - Order Confirmation',
+        message
+      });
+
+      res.status(201).json(createdOrder);
     }
-
-    const order = new Order({
-      user: req.user._id,
-      items: orderItems,
-      totalAmount,
-      address,
-      paymentId,
-    });
-
-    const createdOrder = await order.save();
-
-    // Email fail ho to bhi order save rahe
-    try {
-      const message = `Hello ${req.user.name}, your order has been placed!\nOrder ID: ${createdOrder._id}\nTotal Amount: $${totalAmount.toFixed(2)}\nShipping to: ${address.street}, ${address.city}\nThank you for shopping with ShopNest!`;
-      await sendEmail(req.user.email, 'ShopNest - Order Confirmation', message);
-    } catch (emailError) {
-      console.error('Order email failed:', emailError.message);
-    }
-
-    res.status(201).json(createdOrder);
   } catch (error) {
-    console.error('addOrderItems error:', error);
     res.status(500).json({ message: error.message });
   }
 };
 
-const MyOrders = async (req, res) => {
+const getMyOrders = async (req, res) => {
   try {
-    const orders = await Order.find({ user: req.user._id }).populate(`items.productId`,`name price`);   // was userId
+    const orders = await Order.find({ userId: req.user._id });
     res.json(orders);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -62,7 +50,7 @@ const MyOrders = async (req, res) => {
 
 const getOrders = async (req, res) => {
   try {
-    const orders = await Order.find({}).populate('user', 'id name');   // was userId
+    const orders = await Order.find({}).populate('userId', 'id name');
     res.json(orders);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -84,4 +72,4 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
-module.exports = { addOrderItems,MyOrders, getOrders, updateOrderStatus };
+module.exports = { addOrderItems, getMyOrders, getOrders, updateOrderStatus };
