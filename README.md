@@ -2,7 +2,7 @@
 
 A full-stack e-commerce web application built with the **MERN stack** (MongoDB, Express, React, Node.js). ShopNest lets users browse products, search, manage a cart and view their profile, backed by a REST API and a MongoDB database.
 
-🔗 **Live Demo:** `https://superb-pavlova-6f6b5b.netlify.app`  
+🔗 **Live Demo:** https://superb-pavlova-6f6b5b.netlify.app  
 ⚙️ **Backend API:** https://shopnest-nv4v.onrender.com/api/products  
 💻 **Repository:** https://github.com/Pooja970-web/SHopNest
 
